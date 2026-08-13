@@ -11,6 +11,10 @@ namespace UnitBrains.Player
         private const float OverheatTemperature = 3f;
         private const float OverheatCooldown = 2f;
 
+        private static int _unitCounter = 0;
+        private int _unitNumber;
+        private const int MaxNumberOfTargets = 3;
+
         private float _temperature = 0f;
         private float _cooldownTime = 0f;
         private bool _overheated;
@@ -38,12 +42,25 @@ namespace UnitBrains.Player
             }
         }
 
+        public SecondUnitBrain()
+        {
+            _unitNumber = _unitCounter;
+            _unitCounter++;
+        }
+
         protected override List<Vector2Int> SelectTargets()
         {
             List<Vector2Int> allTargets = GetAllTargets();
             List<Vector2Int> result = new List<Vector2Int>();
 
             _targetsToMove.Clear();
+
+            foreach (Vector2Int target in allTargets)
+            {
+                _targetsToMove.Add(target);
+            }
+
+            SortByDistanceToOwnBase(_targetsToMove);
 
             if (allTargets.Count == 0)
             {
@@ -59,27 +76,19 @@ namespace UnitBrains.Player
                 return result;
             }
 
-            Vector2Int nearestTarget = allTargets[0];
-            float minDistance = DistanceToOwnBase(nearestTarget);
+            int targetsCount = Mathf.Min(
+                _targetsToMove.Count,
+                MaxNumberOfTargets);
 
-            foreach (Vector2Int target in allTargets)
-            {
-                float distance = DistanceToOwnBase(target);
+            int targetIndex = _unitNumber % targetsCount;
 
-                if (distance < minDistance)
-                {
-                    minDistance = distance;
-                    nearestTarget = target;
-                }
-            }
-
-            _targetsToMove.Add(nearestTarget);
+            Vector2Int selectedTarget = _targetsToMove[targetIndex];
 
             List<Vector2Int> reachableTargets = GetReachableTargets();
 
-            if (reachableTargets.Contains(nearestTarget))
+            if (reachableTargets.Contains(selectedTarget))
             {
-                result.Add(nearestTarget);
+                result.Add(selectedTarget);
             }
 
             return result;
