@@ -12,7 +12,7 @@ namespace UnitBrains.Player
 
         private enum UnitState
         {
-            Moving,
+            Moving, 
             Attacking,
             Transition
         }
